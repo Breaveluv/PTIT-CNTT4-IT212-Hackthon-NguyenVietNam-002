@@ -65,5 +65,109 @@ Service (Dịch vụ khám): service_id (PK), service_name (Tổng quát/Chuyên
 
 Appointment/Queue (Lịch hẹn & Hàng đợi khám): appointment_id (PK), patient_id (FK), doctor_id (FK), appointment_date, checkin_time, queue_number (Số thứ tự), status (Waiting, Examining, Completed). -> Giải quyết nghiệp vụ theo dõi lượt khám Real-time.
 
-Invoice (Hóa đơn): invoice_id (PK), appointment_id (FK), base_amount, surcharge_amount (Phụ phí ngoài giờ), discount_amount (Giảm giá thẻ vàng), total_amount, payment_status, created_at. -> Giải quyết nghiệp vụ tính phí khám linh hoạt.
+Invoice (Hóa đơn): invoice_id (PK), appointment_id (FK), base_amount, surcharge_amount (Phụ phí ngoài giờ), discount_amount (Giảm giá thẻ vàng), total_amount,
+
+Phần 3
+@startuml
+
+hide circle
+skinparam linetype ortho
+
+entity USER {
+    * user_id : BIGINT <<PK>>
+    --
+    full_name : VARCHAR
+    phone : VARCHAR
+    email : VARCHAR
+    password : VARCHAR
+    role : ENUM
+}
+
+entity MEMBERSHIP_CARD {
+    * card_id : BIGINT <<PK>>
+    --
+    user_id : BIGINT <<FK>>
+    card_tier : ENUM
+    discount_rate : DECIMAL
+    issue_date : DATE
+}
+
+entity CLINIC {
+    * clinic_id : BIGINT <<PK>>
+    --
+    clinic_name : VARCHAR
+    address : VARCHAR
+    phone : VARCHAR
+}
+
+entity SERVICE {
+    * service_id : BIGINT <<PK>>
+    --
+    service_name : VARCHAR
+    base_price : DECIMAL
+}
+
+entity APPOINTMENT {
+    * appointment_id : BIGINT <<PK>>
+    --
+    patient_id : BIGINT <<FK>>
+    doctor_id : BIGINT <<FK>>
+    clinic_id : BIGINT <<FK>>
+    service_id : BIGINT <<FK>>
+    appointment_date : DATE
+    queue_number : INT
+    status : ENUM
+}
+
+entity MEDICAL_RECORD {
+    * record_id : BIGINT <<PK>>
+    --
+    appointment_id : BIGINT <<FK>>
+    diagnosis : TEXT
+    prescription : TEXT
+    notes : TEXT
+}
+
+entity INVOICE {
+    * invoice_id : BIGINT <<PK>>
+    --
+    appointment_id : BIGINT <<FK>>
+    total_amount : DECIMAL
+    payment_status : ENUM
+    created_at : DATETIME
+}
+
+entity PAYMENT {
+    * payment_id : BIGINT <<PK>>
+    --
+    invoice_id : BIGINT <<FK>>
+    method : VARCHAR
+    transaction_code : VARCHAR
+    paid_at : DATETIME
+}
+
+entity NOTIFICATION {
+    * notification_id : BIGINT <<PK>>
+    --
+    user_id : BIGINT <<FK>>
+    title : VARCHAR
+    content : TEXT
+    created_at : DATETIME
+}
+
+USER ||--o| MEMBERSHIP_CARD
+USER ||--o{ APPOINTMENT : patient
+USER ||--o{ APPOINTMENT : doctor
+
+CLINIC ||--o{ APPOINTMENT
+SERVICE ||--o{ APPOINTMENT
+
+APPOINTMENT ||--|| INVOICE
+APPOINTMENT ||--|| MEDICAL_RECORD
+
+INVOICE ||--o| PAYMENT
+
+USER ||--o{ NOTIFICATION
+
+@endumlpayment_status, created_at. -> Giải quyết nghiệp vụ tính phí khám linh hoạt.
 
